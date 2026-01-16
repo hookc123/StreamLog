@@ -1,9 +1,15 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36811.4 d17.14
+VisualStudioVersion = 17.14.36811.4
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamLog", "StreamLog\StreamLog.csproj", "{30249A4B-073A-4065-80C1-CE821A5C5E96}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamLog.Core", "StreamLog.core\StreamLog.Core.csproj", "{23C8241C-2AEB-4937-9AE5-675019B9BB6C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamLog.Data", "StreamLog.Data\StreamLog.Data.csproj", "{3B727697-7AB6-4199-A567-F498419DDBEF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StreamLog.Tests", "StreamLog.Tests\StreamLog.Tests.csproj", "{8E62F2DD-2C66-4A72-9637-231B2E01AB6F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +21,18 @@ Global
 		{30249A4B-073A-4065-80C1-CE821A5C5E96}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{30249A4B-073A-4065-80C1-CE821A5C5E96}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{30249A4B-073A-4065-80C1-CE821A5C5E96}.Release|Any CPU.Build.0 = Release|Any CPU
+		{23C8241C-2AEB-4937-9AE5-675019B9BB6C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{23C8241C-2AEB-4937-9AE5-675019B9BB6C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{23C8241C-2AEB-4937-9AE5-675019B9BB6C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{23C8241C-2AEB-4937-9AE5-675019B9BB6C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B727697-7AB6-4199-A567-F498419DDBEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B727697-7AB6-4199-A567-F498419DDBEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B727697-7AB6-4199-A567-F498419DDBEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B727697-7AB6-4199-A567-F498419DDBEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8E62F2DD-2C66-4A72-9637-231B2E01AB6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8E62F2DD-2C66-4A72-9637-231B2E01AB6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8E62F2DD-2C66-4A72-9637-231B2E01AB6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8E62F2DD-2C66-4A72-9637-231B2E01AB6F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

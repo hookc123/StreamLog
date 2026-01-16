@@ -8,4 +8,9 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\StreamLog.core\StreamLog.Core.csproj" />
+    <ProjectReference Include="..\StreamLog.Data\StreamLog.Data.csproj" />
+  </ItemGroup>
+
 </Project>
