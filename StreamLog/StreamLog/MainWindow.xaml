@@ -5,8 +5,50 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:StreamLog"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="StreamLog" Height="450" Width="800">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
 
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,8">
+            <TextBox Width="300"
+                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
+            <Button Content="Search"
+                Margin="8,0,0,0"
+                Command="{Binding SearchCommand}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1"
+               Foreground="Red"
+               Text="{Binding ErrorMessage}"
+               Margin="0,0,0,8"/>
+        
+        <TextBlock Grid.Row="2"
+           Text="Loading..."
+           Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
+           Margin="0,0,0,8"/>
+        
+        <ListBox Grid.Row="3" ItemsSource="{Binding Results}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                        <TextBlock Text="  "/>
+                        <TextBlock Text="{Binding Year}" Opacity="0.7"/>
+                        <TextBlock Text="  "/>
+                        <TextBlock Text="{Binding MediaType}" Opacity="0.7"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </Grid>
 </Window>

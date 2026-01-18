@@ -9,16 +9,23 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace StreamLog
+using StreamLog.Core.Services;
+using StreamLog.ViewModels;
+using System.Net.Http;
+
+namespace StreamLog;
+
+public partial class MainWindow : Window
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    public MainWindow()
     {
-        public MainWindow()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+
+        var apiKey = Environment.GetEnvironmentVariable("STREAMLOG_TMDB_API_KEY") ?? "";
+        var httpClient = new HttpClient();
+
+        IMetadataApiClient metadata = new TmdbMetadataApiClient(httpClient, apiKey);
+
+        DataContext = new SearchViewModel(metadata);
     }
 }
