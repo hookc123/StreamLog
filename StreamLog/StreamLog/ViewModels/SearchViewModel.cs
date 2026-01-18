@@ -30,6 +30,19 @@ public partial class SearchViewModel : ObservableObject
     [ObservableProperty]
     private string? errorMessage;
 
+    [ObservableProperty]
+    private TitleSummary? selectedTitle;
+
+    [ObservableProperty]
+    private TitleDetails? selectedDetails;
+
+    [ObservableProperty]
+    private bool isDetailsLoading;
+
+    [ObservableProperty]
+    private string? detailsErrorMessage;
+
+    private CancellationTokenSource? _detailsCts;
     private CancellationTokenSource? _debounceCts;
 
     public SearchViewModel(IMetadataApiClient metadataApiClient)
@@ -100,4 +113,51 @@ public partial class SearchViewModel : ObservableObject
     {
         DebounceSearchAsync();
     }
+
+    private async Task LoadDetailsAsync()
+    {
+        DetailsErrorMessage = null;
+        SelectedDetails = null;
+
+        if (SelectedTitle == null)
+            return;
+
+        _detailsCts?.Cancel();
+        _detailsCts?.Dispose();
+        _detailsCts = new CancellationTokenSource();
+
+        var token = _detailsCts.Token;
+
+        try
+        {
+            IsDetailsLoading = true;
+
+            var details = await _metadataApiClient.GetTitleDetailsAsync(
+                SelectedTitle.TmdbId,
+                SelectedTitle.MediaType,
+                token);
+
+            if (token.IsCancellationRequested)
+                return;
+
+            SelectedDetails = details;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            DetailsErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsDetailsLoading = false;
+        }
+    }
+
+    partial void OnSelectedTitleChanged(TitleSummary? oldValue, TitleSummary? newValue)
+    {
+        LoadDetailsAsync();
+    }
+
 }
