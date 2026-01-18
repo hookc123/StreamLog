@@ -36,17 +36,36 @@
            Text="Loading..."
            Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
            Margin="0,0,0,8"/>
-        
-        <ListBox Grid.Row="3" ItemsSource="{Binding Results}">
+
+        <ListBox Grid.Row="3"
+         ItemsSource="{Binding Results}"
+         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
-                        <TextBlock Text="  "/>
-                        <TextBlock Text="{Binding Year}" Opacity="0.7"/>
-                        <TextBlock Text="  "/>
-                        <TextBlock Text="{Binding MediaType}" Opacity="0.7"/>
-                    </StackPanel>
+                    <Border Margin="6"
+                    Width="140"
+                    Padding="6"
+                    BorderThickness="1"
+                    BorderBrush="Gray">
+                        <StackPanel>
+                            <Image Width="120"
+                           Height="180"
+                           Stretch="UniformToFill"
+                           Source="{Binding PosterUrl}" />
+                            <TextBlock Text="{Binding Title}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"
+                               FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Year}"
+                               Opacity="0.7"/>
+                        </StackPanel>
+                    </Border>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

@@ -15,9 +15,6 @@ public class TmdbMetadataApiClient : IMetadataApiClient
     private const string ImageBaseUrl = "https://image.tmdb.org/t/p/";
     private const string PosterSize = "w342";
 
-    private const string PlaceholderPosterUrl = "https://image.tmdb.org/t/p/w600_and_h900_face/grpSBYfUBDiMm8zmTzTbOy1mzVK.jpg";
-
-
     public TmdbMetadataApiClient(HttpClient http, string apiKey)
     {
         _http = http;
@@ -55,7 +52,7 @@ public class TmdbMetadataApiClient : IMetadataApiClient
             var dateString = mediaType == "movie" ? item.GetProperty("release_date").GetString() : item.GetProperty("first_air_date").GetString();
             var year = !string.IsNullOrWhiteSpace(dateString) && dateString.Length >= 4 ? dateString.Substring(0, 4) : "N/A";
             var posterPath = item.GetProperty("poster_path").GetString();
-            var posterUrl = string.IsNullOrWhiteSpace(posterPath) ? PlaceholderPosterUrl : $"{ImageBaseUrl}{PosterSize}{posterPath}";
+            var posterUrl = string.IsNullOrWhiteSpace(posterPath) ? null : $"{ImageBaseUrl}{PosterSize}{posterPath}";
 
             summaries.Add(new TitleSummary
             {
@@ -94,7 +91,7 @@ public class TmdbMetadataApiClient : IMetadataApiClient
         var dateString = mediaType == "movie" ? root.GetProperty("release_date").GetString() : root.GetProperty("first_air_date").GetString();
         var year = !string.IsNullOrWhiteSpace(dateString) && dateString.Length >= 4 ? dateString.Substring(0, 4) : "N/A";
         var posterPath = root.GetProperty("poster_path").GetString();
-        var posterUrl = string.IsNullOrWhiteSpace(posterPath) ? PlaceholderPosterUrl : $"{ImageBaseUrl}{PosterSize}{posterPath}";
+        var posterUrl = string.IsNullOrWhiteSpace(posterPath) ? null : $"{ImageBaseUrl}{PosterSize}{posterPath}";
 
         return new TitleDetails
         {
