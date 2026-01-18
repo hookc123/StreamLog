@@ -8,6 +8,7 @@
         Title="StreamLog" Height="450" Width="800">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <BitmapImage x:Key="PosterNotAvailable" UriSource="pack://application:,,,/Assets/Images/poster-not-available.jpg"/>
     </Window.Resources>
 
     <Grid Margin="12">
@@ -56,8 +57,8 @@
                         <StackPanel>
                             <Image Width="120"
                            Height="180"
-                           Stretch="UniformToFill"
-                           Source="{Binding PosterUrl}" />
+                           Stretch="Uniform"
+                           Source="{Binding PosterUrl, TargetNullValue={StaticResource PosterNotAvailable},FallbackValue={StaticResource PosterNotAvailable}}" />
                             <TextBlock Text="{Binding Title}"
                                TextWrapping="Wrap"
                                Margin="0,6,0,0"
