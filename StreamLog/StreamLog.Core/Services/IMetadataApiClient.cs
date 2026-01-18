@@ -1,0 +1,14 @@
+﻿using StreamLog.Core.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace StreamLog.Core.Services;
+
+public interface IMetadataApiClient
+{
+    Task<IReadOnlyList<TitleSummary>> SearchTitlesAsync(string query, CancellationToken ct);
+    Task<TitleDetails> GetTitleDetailsAsync(int tmdbId, string mediaType, CancellationToken ct);
+}
