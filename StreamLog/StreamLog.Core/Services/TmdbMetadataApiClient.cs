@@ -104,6 +104,18 @@ public class TmdbMetadataApiClient : IMetadataApiClient
         };
     }
 
+    public async Task<WatchAvailability> GetWatchAvailabilityAsync(int tmdbId, string mediaType, string region, CancellationToken ct)
+    {
+        return await Task.FromResult<WatchAvailability>(new WatchAvailability
+        {
+            Region = region,
+            TmdbLink = null,
+            Free = Array.Empty<WatchProvider>(),
+            Subscription = Array.Empty<WatchProvider>(),
+            Rent = Array.Empty<WatchProvider>(),
+            Buy = Array.Empty<WatchProvider>()
+        });
+    }
 
     private void EnsureApiKey()
     {
