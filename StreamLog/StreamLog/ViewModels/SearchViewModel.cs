@@ -37,6 +37,9 @@ public partial class SearchViewModel : ObservableObject
     private TitleDetails? selectedDetails;
 
     [ObservableProperty]
+    private WatchAvailability? selectedAvailability;
+
+    [ObservableProperty]
     private bool isDetailsLoading;
 
     [ObservableProperty]
@@ -105,7 +108,7 @@ public partial class SearchViewModel : ObservableObject
         }
         catch (TaskCanceledException)
         {
-            
+
         }
     }
 
@@ -141,6 +144,10 @@ public partial class SearchViewModel : ObservableObject
                 return;
 
             SelectedDetails = details;
+            SelectedAvailability = await _metadataApiClient.GetWatchAvailabilityAsync(details.TmdbId,details.MediaType,"US",token);
+
+            if (token.IsCancellationRequested)
+                return;
         }
         catch (OperationCanceledException)
         {

@@ -14,6 +14,7 @@ public class TmdbMetadataApiClient : IMetadataApiClient
     private readonly string _apiKey;
     private const string ImageBaseUrl = "https://image.tmdb.org/t/p/";
     private const string PosterSize = "w342";
+    private const string ProviderLogoSize = "w92";
 
     public TmdbMetadataApiClient(HttpClient http, string apiKey)
     {
@@ -70,10 +71,10 @@ public class TmdbMetadataApiClient : IMetadataApiClient
     {
         EnsureApiKey();
 
-        if (tmdbId<=0)
+        if (tmdbId <= 0)
             throw new ArgumentOutOfRangeException(nameof(tmdbId));
 
-        if(mediaType != "movie" && mediaType != "tv")
+        if (mediaType != "movie" && mediaType != "tv")
             throw new ArgumentException("mediaType must be either 'movie' or 'tv'", nameof(mediaType));
 
         var url = $"{mediaType}/{tmdbId}?language=en-US&api_key={_apiKey}";
@@ -106,7 +107,31 @@ public class TmdbMetadataApiClient : IMetadataApiClient
 
     public async Task<WatchAvailability> GetWatchAvailabilityAsync(int tmdbId, string mediaType, string region, CancellationToken ct)
     {
-        return await Task.FromResult<WatchAvailability>(new WatchAvailability
+        EnsureApiKey();
+
+        if (tmdbId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(tmdbId));
+
+        if (mediaType != "movie" && mediaType != "tv")
+            throw new ArgumentException("mediaType must be either 'movie' or 'tv'", nameof(mediaType));
+
+        if (string.IsNullOrWhiteSpace(region))
+            region = "US";
+
+        region = region.Trim().ToUpperInvariant();
+
+        // TMDB endpoint:
+        // movie/{id}/watch/providers  OR  tv/{id}/watch/providers
+        var url = $"{mediaType}/{tmdbId}/watch/providers?api_key={_apiKey}";
+
+        var resp = await _http.GetAsync(url, ct);
+        resp.EnsureSuccessStatusCode();
+
+        var stream = await resp.Content.ReadAsStreamAsync(ct);
+        var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+        // Default “empty” availability for that region
+        var availability = new WatchAvailability
         {
             Region = region,
             TmdbLink = null,
@@ -114,13 +139,70 @@ public class TmdbMetadataApiClient : IMetadataApiClient
             Subscription = Array.Empty<WatchProvider>(),
             Rent = Array.Empty<WatchProvider>(),
             Buy = Array.Empty<WatchProvider>()
-        });
+        };
+
+        var root = doc.RootElement;
+
+        if (!root.TryGetProperty("results", out var results))
+            return availability;
+
+        // results has country codes
+        if (!results.TryGetProperty(region, out var regionObj))
+            return availability;
+
+        // regionObj
+        if (regionObj.TryGetProperty("link", out var linkEl))
+            availability.TmdbLink = linkEl.GetString();
+
+        availability.Subscription = ParseProviderList(regionObj, "flatrate");
+        availability.Rent = ParseProviderList(regionObj, "rent");
+        availability.Buy = ParseProviderList(regionObj, "buy");
+
+        // Some regions may not have "free" but might have "ads"
+        var free = ParseProviderList(regionObj, "free");
+        if (free.Count == 0)
+            free = ParseProviderList(regionObj, "ads");
+
+        availability.Free = free;
+
+        return availability;
     }
 
     private void EnsureApiKey()
     {
         if (string.IsNullOrWhiteSpace(_apiKey))
             throw new InvalidOperationException("Missing STREAMLOG_TMDB_API_KEY environment variable.");
+    }
+
+    private List<WatchProvider> ParseProviderList(JsonElement regionObj, string propertyName)
+    {
+        if (!regionObj.TryGetProperty(propertyName, out var listEl) || listEl.ValueKind != JsonValueKind.Array)
+            return new List<WatchProvider>();
+
+        var providers = new List<WatchProvider>();
+
+        foreach (var p in listEl.EnumerateArray())
+        {
+            // TMDB fields: provider_id, provider_name, logo_path
+            var id = p.TryGetProperty("provider_id", out var idEl) ? idEl.GetInt32() : 0;
+            var name = p.TryGetProperty("provider_name", out var nameEl) ? nameEl.GetString() : null;
+            var logoPath = p.TryGetProperty("logo_path", out var logoEl) ? logoEl.GetString() : null;
+
+            if (id <= 0 || string.IsNullOrWhiteSpace(name))
+                continue;
+
+            var logoUrl = string.IsNullOrWhiteSpace(logoPath) ? null : $"{ImageBaseUrl}{ProviderLogoSize}{logoPath}";
+
+            providers.Add(new WatchProvider
+            {
+                ProviderId = id,
+                ProviderName = name!,
+                LogoUrl = logoUrl
+            });
+        }
+
+        // Deterministic ordering inside each bucket
+        return providers.OrderBy(p => p.ProviderName).ToList();
     }
 }
 
