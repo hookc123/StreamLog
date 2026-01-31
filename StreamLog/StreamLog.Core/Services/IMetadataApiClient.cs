@@ -12,4 +12,5 @@ public interface IMetadataApiClient
     Task<IReadOnlyList<TitleSummary>> SearchTitlesAsync(string query, CancellationToken ct);
     Task<TitleDetails> GetTitleDetailsAsync(int tmdbId, string mediaType, CancellationToken ct);
     Task<WatchAvailability> GetWatchAvailabilityAsync(int tmdbId, string mediaType, string region, CancellationToken ct);
+    Task<Credits> GetCreditsAsync(int tmdbId, string mediaType, CancellationToken ct);
 }

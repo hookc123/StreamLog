@@ -15,6 +15,7 @@ public class TmdbMetadataApiClient : IMetadataApiClient
     private const string ImageBaseUrl = "https://image.tmdb.org/t/p/";
     private const string PosterSize = "w342";
     private const string ProviderLogoSize = "w92";
+    private const string ProfileSize = "w185";
 
     public TmdbMetadataApiClient(HttpClient http, string apiKey)
     {
@@ -166,6 +167,67 @@ public class TmdbMetadataApiClient : IMetadataApiClient
         availability.Free = free;
 
         return availability;
+    }
+
+    public async Task<Credits> GetCreditsAsync(int tmdbId, string mediaType, CancellationToken ct)
+    {
+        EnsureApiKey();
+
+        if (tmdbId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(tmdbId));
+
+        if (mediaType != "movie" && mediaType != "tv")
+            throw new ArgumentException("mediaType must be either 'movie' or 'tv'", nameof(mediaType));
+
+        var url = $"{mediaType}/{tmdbId}/credits?api_key={_apiKey}";
+
+        var resp = await _http.GetAsync(url, ct);
+        resp.EnsureSuccessStatusCode();
+
+        var stream = await resp.Content.ReadAsStreamAsync(ct);
+        var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+
+        var root = doc.RootElement;
+
+        if (!root.TryGetProperty("cast", out var castEl) || castEl.ValueKind != JsonValueKind.Array)
+        {
+            return new Credits { Cast = Array.Empty<CastMember>() };
+        }
+
+        var cast = new List<CastMember>();
+
+        foreach (var c in castEl.EnumerateArray())
+        {
+            var id = c.TryGetProperty("id", out var idEl) ? idEl.GetInt32() : 0;
+            var name = c.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
+            var character = c.TryGetProperty("character", out var charEl) ? charEl.GetString() : null;
+            var order = c.TryGetProperty("order", out var orderEl) ? orderEl.GetInt32() : int.MaxValue;
+            var profilePath = c.TryGetProperty("profile_path", out var profEl) ? profEl.GetString() : null;
+
+            if (id <= 0 || string.IsNullOrWhiteSpace(name))
+                continue;
+
+            var profileUrl = string.IsNullOrWhiteSpace(profilePath)
+                ? null
+                : $"{ImageBaseUrl}{ProfileSize}{profilePath}";
+
+            cast.Add(new CastMember
+            {
+                PersonId = id,
+                Name = name!,
+                Character = string.IsNullOrWhiteSpace(character) ? null : character,
+                ProfileUrl = profileUrl,
+                Order = order
+            });
+        }
+
+        // Top cast first
+        var sorted = cast
+            .OrderBy(c => c.Order)
+            .Take(12)
+            .ToList();
+
+        return new Credits { Cast = sorted };
     }
 
     private void EnsureApiKey()

@@ -4,9 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StreamLog.Core.Models
+namespace StreamLog.Core.Models;
+
+public class Credits
 {
-    internal class Credits
-    {
-    }
+    public IReadOnlyList<CastMember> Cast { get; set; } = new List<CastMember>();
 }
