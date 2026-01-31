@@ -154,8 +154,6 @@ public partial class SearchViewModel : ObservableObject
 
             RankedProviders = SelectedAvailability.ToRankedList();
 
-            System.Diagnostics.Debug.WriteLine($"[Ranked] Count={RankedProviders.Count}");
-
         }
         catch (OperationCanceledException)
         {
