@@ -26,6 +26,8 @@ public partial class MainWindow : Window
 
         IMetadataApiClient metadata = new TmdbMetadataApiClient(httpClient, apiKey);
 
-        DataContext = new SearchViewModel(metadata);
+        IUserSettings userSettingsProvider = new JsonUserSettings();
+
+        DataContext = new SearchViewModel(metadata, userSettingsProvider);
     }
 }

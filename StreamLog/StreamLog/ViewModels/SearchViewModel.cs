@@ -18,6 +18,8 @@ namespace StreamLog.ViewModels;
 public partial class SearchViewModel : ObservableObject
 {
     private readonly IMetadataApiClient _metadataApiClient;
+    private readonly IUserSettings _userSettingsProvider;
+    private UserSettings _settings = new UserSettings();
 
     public ObservableCollection<TitleSummary> Results { get; } = new();
 
@@ -55,9 +57,11 @@ public partial class SearchViewModel : ObservableObject
     private CancellationTokenSource? _detailsCts;
     private CancellationTokenSource? _debounceCts;
 
-    public SearchViewModel(IMetadataApiClient metadataApiClient)
+    public SearchViewModel(IMetadataApiClient metadataApiClient, IUserSettings userSettingsProvider)
     {
         _metadataApiClient = metadataApiClient;
+        _userSettingsProvider = userSettingsProvider;
+        _ = LoadUserSettingsAsync();
     }
 
     [RelayCommand]
@@ -121,7 +125,7 @@ public partial class SearchViewModel : ObservableObject
 
     partial void OnQueryChanged(string oldValue, string newValue)
     {
-        DebounceSearchAsync();
+        _ = DebounceSearchAsync();
     }
 
     private async Task LoadDetailsAsync()
@@ -145,6 +149,8 @@ public partial class SearchViewModel : ObservableObject
         {
             IsDetailsLoading = true;
 
+            await LoadUserSettingsAsync();
+
             var details = await _metadataApiClient.GetTitleDetailsAsync(
                 SelectedTitle.TmdbId,
                 SelectedTitle.MediaType,
@@ -158,10 +164,10 @@ public partial class SearchViewModel : ObservableObject
             var availability = await _metadataApiClient.GetWatchAvailabilityAsync(
                 details.TmdbId,
                 details.MediaType,
-                "US",
+                _settings.RegionCode,
                 token);
 
-            if (token.IsCancellationRequested) 
+            if (token.IsCancellationRequested)
                 return;
 
             SelectedAvailability = availability;
@@ -171,12 +177,12 @@ public partial class SearchViewModel : ObservableObject
                 details.MediaType,
                 token);
 
-            if (token.IsCancellationRequested) 
+            if (token.IsCancellationRequested)
                 return;
 
             SelectedCredits = credits;
 
-            System.Diagnostics.Debug.WriteLine($"[Credits] CastCount={SelectedCredits?.Cast.Count ?? 0} " +$"First={SelectedCredits?.Cast.FirstOrDefault()?.Name ?? "none"}");
+            System.Diagnostics.Debug.WriteLine($"[Credits] CastCount={SelectedCredits?.Cast.Count ?? 0} " + $"First={SelectedCredits?.Cast.FirstOrDefault()?.Name ?? "none"}");
 
             RankedProviders = availability.ToRankedList();
 
@@ -196,7 +202,7 @@ public partial class SearchViewModel : ObservableObject
 
     partial void OnSelectedTitleChanged(TitleSummary? oldValue, TitleSummary? newValue)
     {
-        LoadDetailsAsync();
+        _ = LoadDetailsAsync();
     }
 
     [RelayCommand(CanExecute = nameof(CanOpenWatchLink))]
@@ -230,4 +236,15 @@ public partial class SearchViewModel : ObservableObject
                !string.IsNullOrWhiteSpace(SelectedAvailability.TmdbLink);
     }
 
+    private async Task LoadUserSettingsAsync()
+    {
+        try
+        {
+            _settings = await _userSettingsProvider.LoadAsync(CancellationToken.None);
+        }
+        catch
+        {
+            _settings = new UserSettings(); // fallback to defaults
+        }
+    }
 }

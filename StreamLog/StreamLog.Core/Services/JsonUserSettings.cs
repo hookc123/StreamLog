@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 
 namespace StreamLog.Core.Services;
 
-public class JsonUserSettingsService : IUserSettings
+public class JsonUserSettings : IUserSettings
 {
     private readonly string _filePath;
 
-    public JsonUserSettingsService()
+    public JsonUserSettings()
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         var dir = Path.Combine(appData, "StreamLog");
