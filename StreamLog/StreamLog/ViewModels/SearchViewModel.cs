@@ -40,6 +40,9 @@ public partial class SearchViewModel : ObservableObject
     private WatchAvailability? selectedAvailability;
 
     [ObservableProperty]
+    private IReadOnlyList<RankedWatchProvider> rankedProviders = new List<RankedWatchProvider>();
+
+    [ObservableProperty]
     private bool isDetailsLoading;
 
     [ObservableProperty]
@@ -148,6 +151,11 @@ public partial class SearchViewModel : ObservableObject
 
             if (token.IsCancellationRequested)
                 return;
+
+            RankedProviders = SelectedAvailability.ToRankedList();
+
+            System.Diagnostics.Debug.WriteLine($"[Ranked] Count={RankedProviders.Count}");
+
         }
         catch (OperationCanceledException)
         {
