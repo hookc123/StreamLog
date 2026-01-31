@@ -40,6 +40,9 @@ public partial class SearchViewModel : ObservableObject
     private WatchAvailability? selectedAvailability;
 
     [ObservableProperty]
+    private Credits? selectedCredits;
+
+    [ObservableProperty]
     private IReadOnlyList<RankedWatchProvider> rankedProviders = new List<RankedWatchProvider>();
 
     [ObservableProperty]
@@ -124,6 +127,9 @@ public partial class SearchViewModel : ObservableObject
     {
         DetailsErrorMessage = null;
         SelectedDetails = null;
+        SelectedAvailability = null;
+        SelectedCredits = null;
+        RankedProviders = Array.Empty<RankedWatchProvider>();
 
         if (SelectedTitle == null)
             return;
@@ -147,12 +153,31 @@ public partial class SearchViewModel : ObservableObject
                 return;
 
             SelectedDetails = details;
-            SelectedAvailability = await _metadataApiClient.GetWatchAvailabilityAsync(details.TmdbId,details.MediaType,"US",token);
 
-            if (token.IsCancellationRequested)
+            var availability = await _metadataApiClient.GetWatchAvailabilityAsync(
+                details.TmdbId,
+                details.MediaType,
+                "US",
+                token);
+
+            if (token.IsCancellationRequested) 
                 return;
 
-            RankedProviders = SelectedAvailability.ToRankedList();
+            SelectedAvailability = availability;
+
+            var credits = await _metadataApiClient.GetCreditsAsync(
+                details.TmdbId,
+                details.MediaType,
+                token);
+
+            if (token.IsCancellationRequested) 
+                return;
+
+            SelectedCredits = credits;
+
+            System.Diagnostics.Debug.WriteLine($"[Credits] CastCount={SelectedCredits?.Cast.Count ?? 0} " +$"First={SelectedCredits?.Cast.FirstOrDefault()?.Name ?? "none"}");
+
+            RankedProviders = availability.ToRankedList();
 
         }
         catch (OperationCanceledException)
