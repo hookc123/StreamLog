@@ -8,6 +8,7 @@
         Title="StreamLog" Height="450" Width="800">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <local:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
         <BitmapImage x:Key="PosterNotAvailable" UriSource="pack://application:,,,/Assets/Images/poster-not-available.jpg"/>
     </Window.Resources>
 
@@ -100,9 +101,7 @@
                 <TextBlock Text="Loading details..."
                        Visibility="{Binding IsDetailsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
                        Margin="0,0,0,8"/>
-                <Button Content="Open Where to Watch"
-                        Command="{Binding OpenWatchLinkCommand}"
-                        Margin="0,0,0,8"/>
+
                 <ContentControl Content="{Binding SelectedDetails}">
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">
@@ -112,15 +111,64 @@
                                         <StackPanel>
                                             <Border Width="180" Height="270" BorderBrush="Gray" BorderThickness="1">
                                                 <Image Stretch="Uniform"
-                                                   StretchDirection="DownOnly"
-                                                   Source="{Binding PosterUrl,
-                                                                    TargetNullValue={StaticResource PosterNotAvailable},
-                                                                    FallbackValue={StaticResource PosterNotAvailable}}"/>
+                                                        StretchDirection="DownOnly"
+                                                        Source="{Binding PosterUrl,
+                                                        TargetNullValue={StaticResource PosterNotAvailable},
+                                                        FallbackValue={StaticResource PosterNotAvailable}}"/>
                                             </Border>
 
                                             <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Year}" Opacity="0.7" Margin="0,2,0,0"/>
                                             <TextBlock Text="{Binding Overview}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                                            <!-- Open link UNDER synopsis -->
+                                            <Button Content="Open Where to Watch"
+                                                Command="{Binding DataContext.OpenWatchLinkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Margin="0,8,0,0"/>
+
+                                            <!-- Providers section -->
+                                            <TextBlock Text="Providers"
+                                                        FontSize="14"
+                                                        FontWeight="SemiBold"
+                                                        Margin="0,12,0,6"/>
+
+                                            <!-- No providers message -->
+                                            <TextBlock Text="No providers available for this region."
+                                                    Opacity="0.7"
+                                                    TextWrapping="Wrap"
+                                                    Visibility="{Binding DataContext.RankedProviders.Count,
+                                                     RelativeSource={RelativeSource AncestorType=Window},
+                                                     Converter={StaticResource CountToVisibilityConverter}}"
+                                                     Margin="0,0,0,8"/>
+
+                                            <!-- Provider list (already ranked in VM) -->
+                                            <ItemsControl ItemsSource="{Binding DataContext.RankedProviders, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border BorderBrush="#DDDDDD" BorderThickness="1" Padding="6" Margin="0,0,0,6">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="48"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <!-- Logo -->
+                                                                <Border Width="40" Height="40" BorderBrush="#CCCCCC" BorderThickness="1" VerticalAlignment="Top">
+                                                                    <Image Stretch="Uniform"
+                                                                        Source="{Binding Provider.LogoUrl}"
+                                                                        ToolTip="{Binding Provider.Name}"/>
+                                                                </Border>
+
+                                                                <!-- Text -->
+                                                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                                                    <TextBlock Text="{Binding Provider.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                                    <TextBlock Text="{Binding OfferType}" Opacity="0.7"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
                                         </StackPanel>
                                     </DataTemplate>
                                 </Setter.Value>
