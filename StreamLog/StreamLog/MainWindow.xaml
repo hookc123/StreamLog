@@ -100,7 +100,9 @@
                 <TextBlock Text="Loading details..."
                        Visibility="{Binding IsDetailsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
                        Margin="0,0,0,8"/>
-
+                <Button Content="Open Where to Watch"
+                        Command="{Binding OpenWatchLinkCommand}"
+                        Margin="0,0,0,8"/>
                 <ContentControl Content="{Binding SelectedDetails}">
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">

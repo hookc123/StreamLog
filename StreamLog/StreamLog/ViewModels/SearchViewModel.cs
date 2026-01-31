@@ -37,6 +37,7 @@ public partial class SearchViewModel : ObservableObject
     private TitleDetails? selectedDetails;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenWatchLinkCommand))]
     private WatchAvailability? selectedAvailability;
 
     [ObservableProperty]
@@ -196,6 +197,37 @@ public partial class SearchViewModel : ObservableObject
     partial void OnSelectedTitleChanged(TitleSummary? oldValue, TitleSummary? newValue)
     {
         LoadDetailsAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenWatchLink))]
+    private void OpenWatchLink()
+    {
+        if (SelectedAvailability == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(SelectedAvailability.TmdbLink))
+            return;
+
+        var url = SelectedAvailability.TmdbLink;
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = url,
+                UseShellExecute = true
+            });
+        }
+        catch (Exception ex)
+        {
+            DetailsErrorMessage = ex.Message;
+        }
+    }
+
+    private bool CanOpenWatchLink()
+    {
+        return SelectedAvailability != null &&
+               !string.IsNullOrWhiteSpace(SelectedAvailability.TmdbLink);
     }
 
 }

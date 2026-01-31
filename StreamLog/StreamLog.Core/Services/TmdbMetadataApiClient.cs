@@ -194,6 +194,9 @@ public class TmdbMetadataApiClient : IMetadataApiClient
             return new Credits { Cast = Array.Empty<CastMember>() };
         }
 
+        System.Diagnostics.Debug.WriteLine($"[CreditsRaw] cast array length = {castEl.GetArrayLength()}");
+
+
         var cast = new List<CastMember>();
 
         foreach (var c in castEl.EnumerateArray())
@@ -220,6 +223,9 @@ public class TmdbMetadataApiClient : IMetadataApiClient
                 Order = order
             });
         }
+
+        System.Diagnostics.Debug.WriteLine($"[CreditsParsed] after filtering = {cast.Count}");
+
 
         // Top cast first
         var sorted = cast
